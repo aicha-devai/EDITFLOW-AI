@@ -167,21 +167,21 @@ const integrationCatalog = {
     name: "vidIQ", category: "YouTube intelligence", mark: "V",
     purpose: "Research topics, discover search demand and improve YouTube packaging.",
     capabilities: ["Topic and trend research", "Keyword and SEO insights", "Title and thumbnail analysis", "Channel and video analytics"],
-    requirements: ["Confirm the available vidIQ developer/API access for your account.", "Create an approved application or obtain supported credentials if offered.", "Grant only the scopes required for research and analytics."],
-    fallback: "Record research notes manually and import them into an EDITFLOW project."
+    requirements: ["No public developer API suitable for this integration has been verified yet.", "Do not enter vidIQ passwords, browser cookies or unofficial tokens.", "Enable direct connection only after vidIQ confirms an approved API or partner route."],
+    fallback: "Use the approved vidIQ app workflow, then export or copy research findings into an EDITFLOW project."
   },
   canva: {
     name: "Canva", category: "Visual production", mark: "C",
     purpose: "Create and hand off thumbnails, covers and supporting campaign visuals.",
     capabilities: ["Create or import designs where Canva Connect supports it", "Attach approved exports to a project", "Keep brand assets and design references organized", "Review visual assets before export"],
-    requirements: ["Register or select a Canva Connect integration.", "Verify the required design and asset scopes and app-review requirements.", "Authorize the Canva account through its official OAuth flow."],
+    requirements: ["Create a Canva integration in the Canva Developer Portal.", "Use OAuth 2.0 Authorization Code with PKCE and register the exact redirect URI.", "Request only the REST API scopes needed for designs, assets and exports."],
     fallback: "Export the approved design from Canva and upload the file to the EDITFLOW project."
   },
   metricool: {
     name: "Metricool", category: "Publishing and analytics", mark: "M",
     purpose: "Prepare platform calendars, schedule approved content and review performance.",
     capabilities: ["Calendar and post preparation", "Scheduling where API access permits", "Published-content status where supported", "Performance reporting where API access permits"],
-    requirements: ["Verify Metricool API availability and account-plan eligibility.", "Create an API credential using Metricool's official account process.", "Confirm the connected brands, channels and allowed publishing scopes."],
+    requirements: ["API access requires a Metricool Advanced or Custom plan.", "Create an API token under Account Settings's official account process.", "Keep the token server-side; API calls also require the Metricool userId and brand blogId."],
     fallback: "Export the media and platform-specific caption package for manual scheduling."
   }
 };
