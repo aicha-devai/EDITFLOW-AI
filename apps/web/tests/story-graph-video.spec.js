@@ -75,6 +75,8 @@ test.afterAll(() => {
 
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
+    // Keep mocked API requests same-origin so browser CORS preflights do not bypass route fixtures.
+    localStorage.setItem("editflow-api-base", location.origin);
     if (localStorage.getItem("editflow-playwright-cookie-only") !== "1" && !sessionStorage.getItem("editflow-access-token")) {
       sessionStorage.setItem("editflow-access-token", "test-access-token");
       sessionStorage.setItem("editflow-refresh-token", "test-refresh-token");
