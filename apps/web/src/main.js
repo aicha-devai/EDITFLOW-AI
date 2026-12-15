@@ -26,6 +26,7 @@ const state = {
   studioProjects: [], studioProjectsLoaded: false, studioProjectsReady: false, studioProjectId: "",
   studioAsset: null, studioTimelineVersion: null, studioJob: null,
   studioStatus: "", studioBusy: false,
+  selectedIntegration: "vidiq",
 };
 
 const typeMeta = {
@@ -111,6 +112,7 @@ function render() {
           ${state.error ? `<div class="error-line">⚠ ${escapeHtml(state.error)}</div>` : ""}
         </section>
         ${renderStudio()}
+        ${renderIntegrations()}
         ${state.graph ? renderExplorer() : renderWelcome()}
       </main>
     </div>
@@ -140,6 +142,7 @@ function render() {
     </div>`;
   bindShell();
   bindStudio();
+  bindIntegrations();
   if (state.graph) bindExplorer();
 }
 
@@ -158,6 +161,63 @@ function renderStudio() {
       <p id="studio-status" class="studio-status" role="status">${escapeHtml(state.studioStatus||"Create a project to begin. Uploaded media is validated and linked to an immutable timeline version.")}</p>
     `:`<div class="studio-locked">Sign in with a verified account to create projects and upload source videos.</div>`}
   </section>`;
+}
+const integrationCatalog = {
+  vidiq: {
+    name: "vidIQ", category: "YouTube intelligence", mark: "V",
+    purpose: "Research topics, discover search demand and improve YouTube packaging.",
+    capabilities: ["Topic and trend research", "Keyword and SEO insights", "Title and thumbnail analysis", "Channel and video analytics"],
+    requirements: ["Confirm the available vidIQ developer/API access for your account.", "Create an approved application or obtain supported credentials if offered.", "Grant only the scopes required for research and analytics."],
+    fallback: "Record research notes manually and import them into an EDITFLOW project."
+  },
+  canva: {
+    name: "Canva", category: "Visual production", mark: "C",
+    purpose: "Create and hand off thumbnails, covers and supporting campaign visuals.",
+    capabilities: ["Create or import designs where Canva Connect supports it", "Attach approved exports to a project", "Keep brand assets and design references organized", "Review visual assets before export"],
+    requirements: ["Register or select a Canva Connect integration.", "Verify the required design and asset scopes and app-review requirements.", "Authorize the Canva account through its official OAuth flow."],
+    fallback: "Export the approved design from Canva and upload the file to the EDITFLOW project."
+  },
+  metricool: {
+    name: "Metricool", category: "Publishing and analytics", mark: "M",
+    purpose: "Prepare platform calendars, schedule approved content and review performance.",
+    capabilities: ["Calendar and post preparation", "Scheduling where API access permits", "Published-content status where supported", "Performance reporting where API access permits"],
+    requirements: ["Verify Metricool API availability and account-plan eligibility.", "Create an API credential using Metricool's official account process.", "Confirm the connected brands, channels and allowed publishing scopes."],
+    fallback: "Export the media and platform-specific caption package for manual scheduling."
+  }
+};
+function renderIntegrations() {
+  const selected = integrationCatalog[state.selectedIntegration] || integrationCatalog.vidiq;
+  const cards = Object.entries(integrationCatalog).map(([key, item]) => `
+    <button type="button" class="integration-card ${state.selectedIntegration===key?"is-selected":""}" data-integration-select="${key}" aria-pressed="${state.selectedIntegration===key}">
+      <span class="integration-card-top"><i class="integration-mark integration-${key}">${item.mark}</i><span class="integration-state"><i></i> Not connected</span></span>
+      <strong>${item.name}</strong><small>${item.category}</small><p>${item.purpose}</p>
+      <span class="integration-card-link">Manage integration <b>→</b></span>
+    </button>`).join("");
+  return `<section class="integrations-panel" id="integrations-panel" aria-label="External integrations">
+    <div class="integrations-heading"><div><span class="eyebrow">CONNECTED WORKFLOW TOOLS</span><h2>Integrations</h2><p>Manage the services that support research, visual production and publishing.</p></div><span class="integration-count">03 PROVIDERS</span></div>
+    <div class="integration-cards">${cards}</div>
+    <div class="integration-detail" aria-live="polite">
+      <div class="integration-detail-head"><div><span class="eyebrow">PROVIDER DETAILS</span><h3>${selected.name}</h3><p>${selected.purpose}</p></div><span class="integration-status-pill"><i></i> Not connected</span></div>
+      <div class="integration-detail-grid">
+        <div><span class="integration-section-label">AVAILABLE WORKFLOWS</span><ul class="integration-capabilities">${selected.capabilities.map(item=>`<li><i>✓</i>${item}</li>`).join("")}</ul></div>
+        <div><span class="integration-section-label">SETUP REQUIREMENTS</span><ol class="integration-requirements">${selected.requirements.map(item=>`<li>${item}</li>`).join("")}</ol></div>
+      </div>
+      <div class="integration-notice"><strong>Connection not configured</strong><p>EDITFLOW AI does not yet have a verified provider connection. ChatGPT app access does not transfer credentials to this application. Do not paste API keys or access tokens here. The secure connection flow will be enabled after the provider adapter and encrypted credential storage are implemented.</p></div>
+      <div class="integration-fallback"><span>MANUAL WORKFLOW</span><p>${selected.fallback}</p></div>
+      <p class="integration-policy"><b>Approval policy:</b> EDITFLOW AI can prepare content and metadata, but scheduling or publishing must require your explicit confirmation.</p>
+    </div>
+  </section>`;
+}
+function bindIntegrations() {
+  $("[data-integration-select]").forEach(button => button.addEventListener("click", () => {
+    state.selectedIntegration = button.dataset.integrationSelect;
+    const panel = $("#integrations-panel");
+    if (!panel) return;
+    const wrapper = document.createElement("div");
+    wrapper.innerHTML = renderIntegrations();
+    panel.replaceWith(wrapper.firstElementChild);
+    bindIntegrations();
+  }));
 }
 function bindStudio() {
   $("#studio-project-form")?.addEventListener("submit",createStudioProject);
