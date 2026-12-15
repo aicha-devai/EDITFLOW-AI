@@ -181,7 +181,7 @@ const integrationCatalog = {
     name: "Metricool", category: "Publishing and analytics", mark: "M",
     purpose: "Prepare platform calendars, schedule approved content and review performance.",
     capabilities: ["Calendar and post preparation", "Scheduling where API access permits", "Published-content status where supported", "Performance reporting where API access permits"],
-    requirements: ["API access requires a Metricool Advanced or Custom plan.", "Create an API token under Account Settings's official account process.", "Keep the token server-side; API calls also require the Metricool userId and brand blogId."],
+    requirements: ["API access requires a Metricool Advanced or Custom plan.", "Create an API token under Account Settings → API.", "Keep the token server-side; API calls also require the Metricool userId and brand blogId."],
     fallback: "Export the media and platform-specific caption package for manual scheduling."
   }
 };
